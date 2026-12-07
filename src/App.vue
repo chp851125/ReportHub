@@ -30,10 +30,17 @@ async function onRegenerate(): Promise<void> {
       <h1 class="app-title">ReportHub</h1>
       <nav class="app-nav">
         <RouterLink :to="{ path: '/', query: filterQuery }">總覽</RouterLink>
-        <RouterLink :to="{ path: '/orders', query: filterQuery }">訂單明細</RouterLink>
-        <RouterLink :to="{ path: '/costs', query: filterQuery }">成本與毛利</RouterLink>
-        <RouterLink :to="{ path: '/expenses', query: filterQuery }">營運費用與淨利</RouterLink>
-        <RouterLink :to="{ path: '/pnl', query: filterQuery }">損益表</RouterLink>
+        <div class="nav-group">
+          <span class="nav-group-label">銷售</span>
+          <RouterLink :to="{ path: '/orders', query: filterQuery }">訂單明細</RouterLink>
+          <RouterLink :to="{ path: '/sales-reps', query: filterQuery }">業務績效</RouterLink>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">財務</span>
+          <RouterLink :to="{ path: '/costs', query: filterQuery }">成本與毛利</RouterLink>
+          <RouterLink :to="{ path: '/expenses', query: filterQuery }">營運費用與淨利</RouterLink>
+          <RouterLink :to="{ path: '/pnl', query: filterQuery }">損益表</RouterLink>
+        </div>
       </nav>
       <el-button class="regenerate" @click="onRegenerate">重新產生資料</el-button>
     </header>
@@ -69,6 +76,21 @@ async function onRegenerate(): Promise<void> {
   gap: 8px 20px;
 }
 
+.nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.nav-group-label {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #f0f2f5;
+  color: #909399;
+  font-size: 12px;
+}
+
 .app-nav a {
   color: #606266;
   text-decoration: none;
@@ -96,7 +118,11 @@ async function onRegenerate(): Promise<void> {
   .app-nav {
     order: 3;
     width: 100%;
-    gap: 16px;
+    gap: 8px 16px;
+  }
+
+  .nav-group {
+    gap: 8px 16px;
   }
 
   .app-main {

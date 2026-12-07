@@ -51,14 +51,15 @@
 - R17 費用明細：資料＝`usePnl().details`，只列區域符合且與篩選區間有重疊的費用；「依篩選計入金額」＝ 金額 × 重疊天數 ÷ 涵蓋天數（同 R14，加總等於營運費用 KPI）；CSV 計入金額四捨五入為整數。預設依月份新到舊。
 - R18 匯總表：成本頁（依產品／類別／區域，`profitSummary`）與費用頁（月份×費用類型，`expenseMatrix`，金額為依篩選計入金額、總和＝營運費用 KPI）。匯總表用 `DataTable`（`paged=false`、`totals` 合計列、`clickable`）。下鑽：區域／類別列 → `useFilters().update` 套為全域篩選；產品／月份列 → 以 `v-model:keyword` 帶入下方明細的搜尋框；之後捲動到明細。CSV 檔名 name：`cost-summary-product|category|region`、`expense-summary`。
 - R19 損益表（`/pnl`，`PnlView`）：`buildPnlStatement` 產生每月一欄＋合計欄；列為營收、商品成本、運費、金流手續費、總成本、毛利、毛利率、5 項費用、營運費用、淨利、淨利率。營收與成本依 orderDate 歸月、費用依 `month`；資料口徑同 `usePnl`（日期＋區域，不套用類別）；比率合計以合計值重算；月份標題連到 `/costs` 並帶入該月（與篩選區間相交）。CSV：`pnl`。
+- R20 業務績效（`/sales-reps`，`SalesRepsView`）：套用全域篩選（日期、區域、類別）；`salesRepSummary`（`utils/salesRep.ts`）依業務員彙總有效訂單數、營收、客單價、退貨率（R3）、毛利（R13）、毛利率，只列有訂單者，預設依營收由高到低；KPI＝總營收、毛利、客單價、退貨率（`useSalesReps`），合計列與 KPI 同口徑。下鑽：點列 → 帶目前篩選跳到 `/orders?keyword=<業務員>`；`OrdersView` 進入時讀取一次 `keyword` 填入搜尋框並從網址移除（搜尋不寫網址，訂單含所有狀態）。CSV 名稱：`sales-reps`。
 - 口徑：營收、訂單數類圖表只計有效訂單；漏斗與雷達完成率用全部訂單依 R8／R9。顯示「-」一律以 `null` 表示，由元件決定呈現。
 
 ## 現有結構（src/）
-- 路由（`router/index.ts`）：`/` overview、`/orders`、`/costs`、`/expenses`、`/pnl`、最後 `/:pathMatch(.*)*` 404（`NotFoundView`）、DEV 限定 `/dev/check`。`useFilterQuerySync()` 只在 `App.vue` 呼叫一次；篩選頁清單為 `FILTER_ROUTES`（overview、orders、costs、expenses、pnl）；導覽 `RouterLink` 帶 `filterQuery` 保留篩選。
+- 路由（`router/index.ts`）：`/` overview、`/orders`、`/sales-reps`、`/costs`、`/expenses`、`/pnl`、最後 `/:pathMatch(.*)*` 404（`NotFoundView`）、DEV 限定 `/dev/check`。`useFilterQuerySync()` 只在 `App.vue` 呼叫一次；篩選頁清單為 `FILTER_ROUTES`（overview、orders、sales-reps、costs、expenses、pnl）；導覽分組（總覽｜銷售：訂單明細、業務績效｜財務：成本與毛利、營運費用與淨利、損益表），`RouterLink` 帶 `filterQuery` 保留篩選。
 - composables：`useOrders`（模組層級共用 `orders`、`seed`、`today`、`regenerate()`）、`useFilters`（`filters`、`dateRange`／`regions`／`categories`、`clearFilters`、`isDefault`、`filteredOrders`、`previousOrders`、`regionOrders`／`previousRegionOrders`〔只套日期＋區域〕、`matchedCount`、`filterQuery`）、`useKpi`、`useFinanceData`（`orderCosts`、`costMap`、`expenses`）、`useProfit`（另提供 `byProduct`／`byCategory`／`byRegion`）、`usePnl`（另提供 `matrix`、`statement`）。`KpiItem.key` 為 string；format 有 currency／percent／ratio（「x.x 倍」）等。
 - utils：`date.ts`（`todayString`、`addDays`、`diffDays`、`parseLocalDate`、`startOfMonth`、`quickRange`、`previousRange`、`trendGranularity`、`startOfWeek`、`bucketKeys`、`WEEKDAY_LABELS`…）、`kpi.ts`、`aggregate.ts`、`format.ts`、`csv.ts`（`escapeCsvCell`、`toCsv`、`downloadCsv`、`buildCsvFilename`）、`table.ts`（`TableColumn<T>`、`sortRows`、`searchRows`、`SortOrder`）、`orderTable.ts`（`filterOrdersByStatus`、`orderSearchText`、`csvFilename`）、`finance.ts`（`joinCosts`、`expenseDetails`〔`ExpenseDetail`〕、`computeProfit`、`computePnl`、`prorateExpenses`、`profitTrend`、`monthlyPnl`、`profitSummary`、`expenseMatrix`、`buildPnlStatement`…）。
-- components：`FilterBar`（`hideCategory` prop；手機預設收合）、`DataTable`（泛型共用明細表：`rows`、`columns: TableColumn<T>[]`、`rowId`、`defaultSort`、`csvName`、`unit`、選填 `searchText`／`searchPlaceholder`／`clickable`／`paged`／`totals`／`v-model:keyword`；插槽 `toolbar`、`cell-<prop>`；事件 `row-click`）、`OrderCountSummary`、`KpiCard`、`ChartCard`（`title`、`loading`、`empty`、`height` 預設 320）、`components/charts/*`（共 21 張圖表元件，皆有 `loading` prop）；圖表配色 `charts/palette.ts`（`CATEGORY_COLORS`）。
-- views：`OverviewView`（KPI＋10 圖）、`OrdersView`（`DataTable`＋狀態篩選〔只存頁內 ref，不寫網址〕＋點列開 `el-drawer`）、`CostsView`（KPI＋6 圖＋毛利匯總＋訂單成本明細）、`ExpensesView`（KPI＋5 圖＋費用匯總＋費用明細）、`PnlView`（KPI＋月度損益報表）、共用樣式 `views/dashboard.css`。狀態標籤色：已取消 info、已付款 warning、已出貨 primary、已完成 success、已退貨 danger。
+- components：`FilterBar`（`hideCategory` prop；手機預設收合）、`DataTable`（泛型共用明細表：`rows`、`columns: TableColumn<T>[]`、`rowId`、`defaultSort`、`csvName`、`unit`、選填 `searchText`／`searchPlaceholder`／`clickable`／`paged`／`totals`／`v-model:keyword`；插槽 `toolbar`、`cell-<prop>`；事件 `row-click`）、`OrderCountSummary`、`KpiCard`、`ChartCard`（`title`、`loading`、`empty`、`height` 預設 320）、`components/charts/*`（共 23 張圖表元件，皆有 `loading` prop）；圖表配色 `charts/palette.ts`（`CATEGORY_COLORS`）。
+- views：`SalesRepsView`（KPI＋2 圖＋業務員績效匯總表）、`OverviewView`（KPI＋10 圖）、`OrdersView`（`DataTable`＋狀態篩選〔只存頁內 ref，不寫網址〕＋點列開 `el-drawer`）、`CostsView`（KPI＋6 圖＋毛利匯總＋訂單成本明細）、`ExpensesView`（KPI＋5 圖＋費用匯總＋費用明細）、`PnlView`（KPI＋月度損益報表）、共用樣式 `views/dashboard.css`。狀態標籤色：已取消 info、已付款 warning、已出貨 primary、已完成 success、已退貨 danger。
 - RWD：斷點 < 768px；KPI、圖表單欄；表格橫向捲動；導覽換到標題下方。空狀態文字：「沒有符合條件的訂單，請調整篩選條件」／「沒有符合條件的資料」。
 - `public/favicon.svg`；README 不放截圖。
 
@@ -68,7 +69,8 @@
 
 - **階段 8（已完成）**：共用 `DataTable`、通用化 CSV，成本與費用頁新增明細表（R15–R17）。
 - **階段 9（已完成）**：分支 `feature/stage-9-summary`。匯總表（成本頁：產品／類別／區域毛利；費用頁：月份×費用類型）、列點擊下鑽、新增「損益表」頁（月度損益報表，每月一欄：營收、成本、毛利、各項費用、淨利）。
-- **階段 10（下一步）**：「業務績效」頁（業務員營收、訂單數、客單價、退貨率、毛利，下鑽到訂單）與導覽分組。是否新增「客戶」維度、「預算 vs 實際」（需擴充資料模型）待使用者決定，不得自行加入。
+- **階段 10（已完成）**：分支 `feature/stage-10-sales-rep`。「業務績效」頁（R20）、導覽分組、訂單頁接受 `keyword` 下鑽。
+- **階段 11（下一步，尚未規劃）**：是否新增「客戶」維度、「預算 vs 實際」（需擴充資料模型）待使用者決定，不得自行加入。
 - 一個階段只做該階段範圍，不提前做後面階段。
 
 ## 工作方式
