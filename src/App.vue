@@ -33,6 +33,7 @@ async function onRegenerate(): Promise<void> {
         <RouterLink :to="{ path: '/orders', query: filterQuery }">訂單明細</RouterLink>
         <RouterLink :to="{ path: '/costs', query: filterQuery }">成本與毛利</RouterLink>
         <RouterLink :to="{ path: '/expenses', query: filterQuery }">營運費用與淨利</RouterLink>
+        <RouterLink :to="{ path: '/pnl', query: filterQuery }">損益表</RouterLink>
       </nav>
       <el-button class="regenerate" @click="onRegenerate">重新產生資料</el-button>
     </header>

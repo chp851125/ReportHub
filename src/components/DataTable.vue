@@ -22,11 +22,16 @@ const props = defineProps<{
   searchPlaceholder?: string
   /** 列可點擊（觸發 row-click） */
   clickable?: boolean
+  /** 分頁（預設 true）；匯總表傳 false 一次列出全部 */
+  paged?: boolean
+  /** 合計列：以欄位 prop 為鍵的顯示文字，第一欄固定顯示「合計」 */
+  totals?: Record<string, string>
 }>()
 
 const emit = defineEmits<{ 'row-click': [row: T] }>()
 
-const keyword = ref('')
+/** 搜尋關鍵字；父層可用 v-model:keyword 預填（例如匯總表下鑽） */
+const keyword = defineModel<string>('keyword', { default: '' })
 const sortProp = ref(props.defaultSort.prop)
 const sortOrder = ref<SortOrder>(props.defaultSort.order)
 const page = ref(1)
@@ -40,6 +45,7 @@ const sorted = computed(() => {
   return col ? sortRows(matched.value, col.value, sortOrder.value, props.rowId) : matched.value
 })
 const pageRows = computed(() => {
+  if (props.paged === false) return sorted.value
   const start = (page.value - 1) * pageSize.value
   return sorted.value.slice(start, start + pageSize.value)
 })
@@ -61,6 +67,10 @@ function onSortChange(e: { prop: string | null; order: 'ascending' | 'descending
     sortOrder.value = e.order === 'ascending' ? 'asc' : 'desc'
   }
   page.value = 1
+}
+
+function summaryMethod(param: { columns: { property: string }[] }): string[] {
+  return param.columns.map((c, i) => (i === 0 ? '合計' : (props.totals?.[c.property] ?? '')))
 }
 
 function show(col: TableColumn<T>, row: T): string {
@@ -97,6 +107,8 @@ function exportCsv(): void {
         :data="tableData"
         :row-key="(row: Record<string, unknown>) => rowId(row as T)"
         :class="['table', { clickable }]"
+        :show-summary="totals !== undefined"
+        :summary-method="summaryMethod"
         :default-sort="{ prop: defaultSort.prop, order: defaultSort.order === 'asc' ? 'ascending' : 'descending' }"
         @sort-change="onSortChange"
         @row-click="(row: Record<string, unknown>) => clickable && emit('row-click', row as T)"
@@ -116,6 +128,7 @@ function exportCsv(): void {
         </el-table-column>
       </el-table>
       <el-pagination
+        v-if="paged !== false"
         v-model:current-page="page"
         v-model:page-size="pageSize"
         class="pager"
