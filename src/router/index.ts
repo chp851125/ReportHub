@@ -4,6 +4,7 @@ import OrdersView from '../views/OrdersView.vue'
 import CostsView from '../views/CostsView.vue'
 import ExpensesView from '../views/ExpensesView.vue'
 import PnlView from '../views/PnlView.vue'
+import SalesRepsView from '../views/SalesRepsView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 
 const router = createRouter({
@@ -11,6 +12,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'overview', component: OverviewView },
     { path: '/orders', name: 'orders', component: OrdersView },
+    { path: '/sales-reps', name: 'sales-reps', component: SalesRepsView },
     { path: '/costs', name: 'costs', component: CostsView },
     { path: '/expenses', name: 'expenses', component: ExpensesView },
     { path: '/pnl', name: 'pnl', component: PnlView },

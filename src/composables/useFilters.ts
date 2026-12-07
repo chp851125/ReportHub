@@ -11,7 +11,7 @@ export interface Filters extends DateRange {
 }
 
 /** 帶有篩選列的頁面（路由名稱） */
-const FILTER_ROUTES: readonly string[] = ['overview', 'orders', 'costs', 'expenses', 'pnl']
+const FILTER_ROUTES: readonly string[] = ['overview', 'orders', 'sales-reps', 'costs', 'expenses', 'pnl']
 const FILTER_KEYS = ['from', 'to', 'regions', 'categories'] as const
 
 function defaultFilters(today: string): Filters {

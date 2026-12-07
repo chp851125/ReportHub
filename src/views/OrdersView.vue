@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import DataTable from '../components/DataTable.vue'
 import FilterBar from '../components/FilterBar.vue'
 import { ORDER_STATUSES, STATUS_LABELS } from '../data/constants'
@@ -12,6 +13,15 @@ import type { TableColumn } from '../utils/table'
 
 const { filteredOrders } = useFilters()
 const { today } = useOrders()
+const route = useRoute()
+const router = useRouter()
+
+/** 從其他頁下鑽帶入的搜尋關鍵字（網址 query `keyword`）：只在進入時讀取一次，讀完即從網址移除 */
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword : '')
+onMounted(() => {
+  if (route.query.keyword === undefined) return
+  void router.replace({ query: { ...route.query, keyword: undefined } })
+})
 
 const statuses = ref<OrderStatus[]>([])
 
@@ -56,6 +66,7 @@ function openDetail(row: Order): void {
     <h2>訂單明細</h2>
     <FilterBar />
     <DataTable
+      v-model:keyword="keyword"
       :rows="rows"
       :columns="columns"
       :row-id="(o: Order) => o.id"

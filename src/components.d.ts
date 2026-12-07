@@ -55,6 +55,8 @@ declare module 'vue' {
     RoasChart: typeof import('./components/charts/RoasChart.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SalesRepReturnChart: typeof import('./components/charts/SalesRepReturnChart.vue')['default']
+    SalesRepRevenueChart: typeof import('./components/charts/SalesRepRevenueChart.vue')['default']
     StatusFunnelChart: typeof import('./components/charts/StatusFunnelChart.vue')['default']
     WeekdayHourChart: typeof import('./components/charts/WeekdayHourChart.vue')['default']
   }
