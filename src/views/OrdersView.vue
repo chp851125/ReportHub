@@ -138,7 +138,7 @@ function openDetail(row: Order): void {
       />
     </template>
 
-    <el-drawer v-model="drawerVisible" title="訂單詳細" size="380px">
+    <el-drawer v-model="drawerVisible" title="訂單詳細" size="min(380px, 100%)">
       <el-descriptions v-if="selected" :column="1" border>
         <el-descriptions-item label="訂單編號">{{ selected.id }}</el-descriptions-item>
         <el-descriptions-item label="日期時間">{{ formatDateTime(selected.orderedAt) }}</el-descriptions-item>
@@ -180,6 +180,15 @@ function openDetail(row: Order): void {
 }
 .orders-table :deep(.el-table__row) {
   cursor: pointer;
+}
+@media (max-width: 767px) {
+  .status-select,
+  .keyword-input {
+    width: 100%;
+  }
+  .pager {
+    justify-content: flex-start;
+  }
 }
 .pager {
   margin-top: 12px;

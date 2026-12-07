@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { CATEGORIES, REGIONS } from '../data/constants'
 import { useFilters } from '../composables/useFilters'
 import { useOrders } from '../composables/useOrders'
@@ -7,6 +7,9 @@ import { parseLocalDate, quickRange, QUICK_RANGE_LABELS, type QuickRangeKey } fr
 
 const { dateRange, regions, categories, clearFilters, isDefault } = useFilters()
 const { today } = useOrders()
+
+// 手機寬度（< 768px）預設收合篩選條件；桌面版不受影響（切換鈕以 CSS 隱藏）
+const collapsed = ref(typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches)
 
 const shortcuts = computed(() =>
   (Object.keys(QUICK_RANGE_LABELS) as QuickRangeKey[]).map((key) => ({
@@ -28,8 +31,12 @@ function onDateChange(value: [string, string] | null): void {
 </script>
 
 <template>
-  <div class="filter-bar">
+  <div class="filter-bar" :class="{ 'is-collapsed': collapsed }">
+    <el-button class="filter-toggle" @click="collapsed = !collapsed">
+      {{ collapsed ? '展開篩選條件' : '收合篩選條件' }}
+    </el-button>
     <el-date-picker
+      class="filter-date"
       :model-value="dateRange"
       type="daterange"
       value-format="YYYY-MM-DD"
@@ -48,7 +55,7 @@ function onDateChange(value: [string, string] | null): void {
     <el-select v-model="categories" multiple collapse-tags placeholder="全部類別" class="filter-select">
       <el-option v-for="c in CATEGORIES" :key="c" :label="c" :value="c" />
     </el-select>
-    <el-button :disabled="isDefault" @click="clearFilters">清除篩選</el-button>
+    <el-button class="filter-clear" :disabled="isDefault" @click="clearFilters">清除篩選</el-button>
   </div>
 </template>
 
@@ -66,5 +73,35 @@ function onDateChange(value: [string, string] | null): void {
 
 .filter-select {
   width: 200px;
+}
+
+.filter-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-toggle {
+    display: inline-flex;
+  }
+
+  .filter-bar.is-collapsed > :not(.filter-toggle) {
+    display: none;
+  }
+
+  .filter-bar :deep(.el-date-editor),
+  .filter-select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .filter-bar :deep(.el-button + .el-button),
+  .filter-bar .el-button {
+    margin-left: 0;
+  }
 }
 </style>
