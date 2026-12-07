@@ -205,24 +205,46 @@ export function overlapDays(range: DateRange, from: string, to: string): number 
   return start > end ? 0 : diffDays(end, start) + 1
 }
 
+export interface ExpenseDetail {
+  expense: Expense
+  /** 與篩選區間重疊的天數 */
+  overlap: number
+  /** 依篩選計入金額 = 金額 × 重疊天數 ÷ 涵蓋天數 */
+  counted: number
+}
+
 /**
  * 依篩選期間按天數比例取費用：費用金額代表 coveredFrom～coveredTo，
  * 只取與篩選區間重疊的部分，才不會拿整月費用去對照幾天的營收。
+ * 沒有重疊的費用不列入。
  */
-export function prorateExpenses(
+export function expenseDetails(
   expenses: readonly Expense[],
   range: DateRange,
   regions: readonly Region[],
-): ExpenseSlice[] {
-  const slices: ExpenseSlice[] = []
+): ExpenseDetail[] {
+  const details: ExpenseDetail[] = []
   for (const e of expenses) {
     if (regions.length > 0 && !regions.includes(e.region)) continue
     const overlap = overlapDays(range, e.coveredFrom, e.coveredTo)
     if (overlap === 0) continue
     const covered = diffDays(e.coveredTo, e.coveredFrom) + 1
-    slices.push({ month: e.month, region: e.region, type: e.type, amount: (e.amount * overlap) / covered })
+    details.push({ expense: e, overlap, counted: (e.amount * overlap) / covered })
   }
-  return slices
+  return details
+}
+
+export function prorateExpenses(
+  expenses: readonly Expense[],
+  range: DateRange,
+  regions: readonly Region[],
+): ExpenseSlice[] {
+  return expenseDetails(expenses, range, regions).map(({ expense: e, counted }) => ({
+    month: e.month,
+    region: e.region,
+    type: e.type,
+    amount: counted,
+  }))
 }
 
 export interface PnlValues {

@@ -26,3 +26,8 @@ export function downloadCsv(filename: string, content: string): void {
   a.remove()
   URL.revokeObjectURL(url)
 }
+
+/** reporthub-<name>-YYYYMMDD.csv（today 為 "yyyy-MM-dd"） */
+export function buildCsvFilename(name: string, today: string): string {
+  return `reporthub-${name}-${today.replace(/-/g, '')}.csv`
+}
