@@ -100,3 +100,65 @@ export function quickRange(key: QuickRangeKey, today: string): DateRange {
     }
   }
 }
+
+/** 區間天數（含頭含尾） */
+export function rangeLength(range: DateRange): number {
+  return diffDays(range.to, range.from) + 1
+}
+
+/** 前期區間（R4）：緊接在前、長度相同。例：2025-03-01～03-10 → 2025-02-19～02-28 */
+export function previousRange(range: DateRange): DateRange {
+  const length = rangeLength(range)
+  const to = addDays(range.from, -1)
+  return { from: addDays(to, -(length - 1)), to }
+}
+
+export type TrendGranularity = 'day' | 'week' | 'month'
+
+export const GRANULARITY_LABELS: Record<TrendGranularity, string> = {
+  day: '按日',
+  week: '按週',
+  month: '按月',
+}
+
+/** 趨勢圖粒度（R7）：≤ 31 天按日；≤ 180 天按週；否則按月 */
+export function trendGranularity(range: DateRange): TrendGranularity {
+  const length = rangeLength(range)
+  if (length <= 31) return 'day'
+  if (length <= 180) return 'week'
+  return 'month'
+}
+
+/** 該日所屬週的星期一（週一起算） */
+export function startOfWeek(date: string): string {
+  return addDays(date, -((dayOfWeek(date) + 6) % 7))
+}
+
+/** 日期所屬的趨勢分組鍵：日 = 該日；週 = 該週星期一；月 = "yyyy-MM" */
+export function bucketKey(date: string, granularity: TrendGranularity): string {
+  if (granularity === 'day') return date
+  if (granularity === 'week') return startOfWeek(date)
+  return date.slice(0, 7)
+}
+
+/** 區間涵蓋的所有分組鍵（由小到大、連續，無資料的分組也會出現） */
+export function bucketKeys(range: DateRange, granularity: TrendGranularity): string[] {
+  const keys: string[] = []
+  if (granularity === 'month') {
+    let [y = 0, m = 1] = range.from.split('-').map(Number)
+    const [ey = 0, em = 1] = range.to.split('-').map(Number)
+    while (y < ey || (y === ey && m <= em)) {
+      keys.push(`${y}-${String(m).padStart(2, '0')}`)
+      m += 1
+      if (m > 12) {
+        m = 1
+        y += 1
+      }
+    }
+    return keys
+  }
+  const step = granularity === 'day' ? 1 : 7
+  const first = granularity === 'day' ? range.from : startOfWeek(range.from)
+  for (let d = first; d <= range.to; d = addDays(d, step)) keys.push(d)
+  return keys
+}

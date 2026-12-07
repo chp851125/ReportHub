@@ -40,3 +40,13 @@
 - 切換頁面：導覽的 `RouterLink` 帶 `filterQuery`，篩選條件隨網址保留。
 - `src/components/FilterBar.vue`：總覽／明細共用篩選列（日期區間＋快捷、區域、類別、清除篩選）。`src/components/OrderCountSummary.vue`：「符合 N 筆訂單」與空狀態。
 - `App.vue`：標題、導覽、「重新產生資料」（`ElMessageBox.confirm` 確認後呼叫 `regenerate()`）。ElMessageBox 為服務式 API，不會被元件自動引入，故於 `App.vue` 手動匯入並引入其 css 樣式。
+
+## 階段 3 新增
+- `src/utils/date.ts` 新增：`rangeLength`、`previousRange(range)`（R4：緊接在前、長度相同）、`trendGranularity(range)`（R7：≤31 天日、≤180 天週、其餘月）、`startOfWeek`（週一起算）、`bucketKey`、`bucketKeys`（區間內連續分組鍵，無資料分組補 0）、`GRANULARITY_LABELS`。
+- `src/utils/kpi.ts`：`isValidOrder`（R1）、`computeKpi`（R2、R3；傳入空陣列則全為 `null`）、`compareWithPrevious`（R4，回傳 `KpiDelta`：`none`／`noPrevious`／`flat`／`change`）。顯示「-」一律以 `null` 表示，由元件決定呈現。
+- `src/utils/aggregate.ts`：`revenueByRegion`、`revenueByCategory`、`revenueTrend`（只計有效訂單營收）。`src/utils/format.ts`：`formatCurrency`、`formatCompactCurrency`、`formatPercent`。
+- `useFilters` 新增 `previousOrders`（前期區間套用相同區域／類別篩選）。`src/composables/useKpi.ts`：提供 4 張 KPI 卡的 `items`。
+- 圖表 option：`src/charts/buildRevenueTrendOption.ts`、`buildRegionRevenueOption.ts`、`buildCategoryShareOption.ts`；`echarts-setup.ts` 已註冊 Line／Bar／Pie 與 Grid／Tooltip／Legend。
+- 元件：`KpiCard.vue`、`ChartCard.vue`（`title`、`loading`、`empty`、`height` 固定高度，預設 320）；圖表元件放 `components/charts/`（`RevenueTrendChart`、`RegionRevenueChart`、`CategoryShareChart`），各自 `import '../../charts/echarts-setup'`。
+- KPI 比較顏色：好＝綠、壞＝紅、無意義＝灰；退貨率下降為好（`lowerIsBetter`）。
+- 空狀態：篩選結果為空時 KPI 全顯示「-」；圖表在「沒有任何有效營收」時顯示空狀態。

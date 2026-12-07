@@ -2,7 +2,7 @@ import { computed, watch } from 'vue'
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import { CATEGORIES, REGIONS } from '../data/constants'
 import type { Category, Order, Region } from '../data/types'
-import { isValidDateString, quickRange, type DateRange } from '../utils/date'
+import { isValidDateString, previousRange, quickRange, type DateRange } from '../utils/date'
 import { useOrders } from './useOrders'
 
 export interface Filters extends DateRange {
@@ -93,16 +93,21 @@ export function useFilters() {
 
   const isDefault = computed(() => !queryDiffers(route.query, serializeFilters(defaultFilters(today.value))))
 
-  const filteredOrders = computed<Order[]>(() => {
-    const { from, to, regions: rs, categories: cs } = filters.value
+  /** 套用區域／類別篩選與指定日期區間（含頭含尾，以 orderDate 字串比較） */
+  function selectOrders(range: DateRange): Order[] {
+    const { regions: rs, categories: cs } = filters.value
     return orders.value.filter(
       (o) =>
-        o.orderDate >= from &&
-        o.orderDate <= to &&
+        o.orderDate >= range.from &&
+        o.orderDate <= range.to &&
         (rs.length === 0 || rs.includes(o.region)) &&
         (cs.length === 0 || cs.includes(o.category)),
     )
-  })
+  }
+
+  const filteredOrders = computed<Order[]>(() => selectOrders(filters.value))
+  /** 前期（R4：緊接在前、長度相同）套用相同區域／類別篩選後的訂單 */
+  const previousOrders = computed<Order[]>(() => selectOrders(previousRange(filters.value)))
   const matchedCount = computed(() => filteredOrders.value.length)
 
   /** 切換頁面時帶著篩選條件的 query（供 RouterLink 使用） */
@@ -119,6 +124,7 @@ export function useFilters() {
     clearFilters,
     isDefault,
     filteredOrders,
+    previousOrders,
     matchedCount,
     filterQuery,
     update,
