@@ -75,3 +75,14 @@
 - 空狀態文字統一：篩選無結果「沒有符合條件的訂單，請調整篩選條件」；圖表無資料「沒有符合條件的資料」。
 - `.github/workflows/deploy.yml`：推送到 `main` 時 `npm ci` → `npm run build` → 部署到 GitHub Pages（內容依 Vite 官方範例，action 以 commit SHA 固定）。專案唯一允許的 workflow，不含測試或 lint。
 - `README.md`：簡介、功能、啟動、部署、R1–R12 摘要；截圖放 `docs/screenshots/`。
+
+## 階段 7 新增（成本、營運費用、favicon）
+- 資料：`types.ts` 新增 `OrderCost`、`Expense`、`ExpenseType`；`constants.ts` 新增成本比例（`PRODUCT_COST_RATIO`）、運費、手續費率、費用類型與月固定費用；`src/data/financeGenerator.ts`：`generateOrderCosts(seed, orders)`、`generateExpenses(seed, today, orders)`（使用與訂單不同的亂數流，不影響既有訂單）。`validate.ts` 新增 `validateFinance`，併入 `/dev/check`。
+- `src/composables/useFinanceData.ts`：`orderCosts`、`costMap`（orderId → 成本）、`expenses`，跟著 `useOrders` 的種子與今天重新產生。
+- `src/utils/finance.ts`：`joinCosts`（只串有效訂單，R1）、`computeProfit`、`profitTrend`、`costStructure`、`marginByCategory`、`marginByRegionCategory`、`productProfit`、`prorateExpenses`／`overlapDays`（R14 按比例）、`computePnl`、`monthlyPnl`、`expensesByMonthType`、`expenseShare`、`pnlByRegion`。
+- `useFilters` 新增 `regionOrders`／`previousRegionOrders`（只套日期＋區域，不分類別）。`useFilterQuerySync` 的篩選頁清單為 `FILTER_ROUTES`（overview、orders、costs、expenses）。
+- `useProfit`（成本與毛利頁 KPI＋rows）、`usePnl`（損益頁 KPI＋rows＋prorated slices）；`KpiItem.key` 改為 `string`，`format` 新增 `ratio`（顯示「x.x 倍」）。
+- 頁面：`CostsView`（`/costs`）、`ExpensesView`（`/expenses`），共用樣式 `views/dashboard.css`。`FilterBar` 新增 `hideCategory` prop（損益頁隱藏類別）。
+- 圖表 option（`src/charts/`）：`buildProfitTrendOption`、`buildCostStructureOption`、`buildCategoryMarginOption`、`buildProductProfitOption`、`buildProductMarginScatterOption`、`buildMarginHeatmapOption`、`buildMonthlyPnlOption`、`buildExpenseStackOption`、`buildExpenseShareOption`、`buildRegionPnlOption`、`buildRoasOption`；對應元件在 `components/charts/`。
+- favicon：`public/favicon.svg`，於 `index.html` 以 `<link rel="icon">` 引用（Vite 會自動加上 base）。
+- README 不再放截圖；`docs/screenshots/` 已移除。
