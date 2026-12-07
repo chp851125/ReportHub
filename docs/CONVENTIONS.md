@@ -23,3 +23,10 @@
 - `src/views/OverviewView.vue`（路由 `/`）、`src/views/OrdersView.vue`（路由 `/orders`）。
 - Element Plus 以 `unplugin-vue-components` 按需引入（`src/components.d.ts` 自動產生）；語系於 `App.vue` 以 `el-config-provider` 設為 zh-TW（不使用 `app.use(ElementPlus)`，以免變成完整引入）。
 - Router 使用 hash 模式；Vite `base` 為 `/ReportHub/`。
+
+## 階段 1 新增
+- `src/utils/date.ts`：日期工具（`todayString`、`addDays`、`diffDays`、`dayOfWeek`、`toDayNumber` 等），以 `Date.UTC` 換算天序號，不受時區影響；純函式，`data/` 可用相對路徑匯入。
+- `src/data/`：`types.ts`（Order、Region、Category、OrderStatus、ProductDef、ValidationResult）、`constants.ts`（區域、類別、產品與單價範圍、業務員、狀態中文名、`MONTHLY_TARGET`、狀態目標占比）、`generator.ts`（`generateOrders(seed, today)`，mulberry32 可播種）、`validate.ts`（`validateOrders(orders, today, seed?)`）。
+- `today` 一律以 "yyyy-MM-dd" 字串注入；資料涵蓋「今天往前共 365 天（含今天）」。
+- `src/composables/useOrders.ts`：模組層級共用狀態；提供 `orders`（唯讀）、`seed`、`today`、`regenerate()`；種子存 localStorage，key 為 `reporthub:seed`。
+- `src/views/DevCheckView.vue`：路由 `/dev/check`，僅 `import.meta.env.DEV` 時註冊，列出資料驗證結果。
