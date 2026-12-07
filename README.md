@@ -44,4 +44,4 @@ npm run dev
 | R13 | 毛利 ＝ 有效訂單營收 − 商品成本 − 運費 − 金流手續費；毛利率 ＝ 毛利 ÷ 營收 |
 | R14 | 淨利 ＝ 毛利 − 營運費用；營運費用不分類別（該頁不套用類別篩選），並依篩選區間天數按比例計算；ROAS ＝ 營收 ÷ 行銷廣告費 |
 
-完整需求見 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)，命名與結構慣例見 [docs/CONVENTIONS.md](docs/CONVENTIONS.md)。
+完整規則、命名與結構慣例見 [CLAUDE.md](CLAUDE.md)。
