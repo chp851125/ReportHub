@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useOrders } from '../composables/useOrders'
-import { validateOrders } from '../data/validate'
+import { useFinanceData } from '../composables/useFinanceData'
+import { validateFinance, validateOrders } from '../data/validate'
 
 const { orders, seed, today, regenerate } = useOrders()
 
-const results = computed(() => validateOrders(orders.value, today.value, seed.value))
+const { orderCosts, expenses } = useFinanceData()
+const results = computed(() => [
+  ...validateOrders(orders.value, today.value, seed.value),
+  ...validateFinance(orders.value, orderCosts.value, expenses.value, today.value),
+])
 const passedCount = computed(() => results.value.filter((r) => r.passed).length)
 </script>
 

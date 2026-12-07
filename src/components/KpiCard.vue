@@ -10,6 +10,7 @@ const valueText = computed(() => {
   if (value === null) return '-'
   if (format === 'currency') return formatCurrency(value)
   if (format === 'percent') return formatPercent(value)
+  if (format === 'ratio') return `${value.toFixed(1)} 倍`
   return value.toLocaleString('en-US')
 })
 

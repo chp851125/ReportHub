@@ -3,14 +3,14 @@ import { compareWithPrevious, computeKpi, type KpiDelta, type KpiValues } from '
 import { useFilters } from './useFilters'
 
 export interface KpiItem {
-  key: keyof KpiValues
+  key: string
   title: string
   /** 本期數值；null 表示無法計算，顯示「-」 */
   value: number | null
   delta: KpiDelta
   /** 數值越低越好（退貨率） */
   lowerIsBetter: boolean
-  format: 'currency' | 'count' | 'percent'
+  format: 'currency' | 'count' | 'percent' | 'ratio'
 }
 
 /** 4 個 KPI（R1~R3）與前期比較（R4），皆跟隨全域篩選 */

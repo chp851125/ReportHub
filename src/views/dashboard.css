@@ -1,0 +1,38 @@
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.summary {
+  margin: 0;
+  font-size: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: #909399;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .kpi-grid,
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .span-2 {
+    grid-column: span 1;
+  }
+}
