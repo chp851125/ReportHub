@@ -8,6 +8,8 @@ import { revenueTrend } from '../../utils/aggregate'
 import { GRANULARITY_LABELS, trendGranularity } from '../../utils/date'
 import ChartCard from '../ChartCard.vue'
 
+defineProps<{ loading?: boolean }>()
+
 const { filters, filteredOrders } = useFilters()
 
 const granularity = computed(() => trendGranularity(filters.value))
@@ -18,7 +20,7 @@ const title = computed(() => `營收趨勢（${GRANULARITY_LABELS[granularity.va
 </script>
 
 <template>
-  <ChartCard :title="title" :empty="isEmpty">
+  <ChartCard :title="title" :loading="loading" :empty="isEmpty">
     <VChart :option="option" autoresize />
   </ChartCard>
 </template>

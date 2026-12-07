@@ -162,3 +162,11 @@ export function bucketKeys(range: DateRange, granularity: TrendGranularity): str
   for (let d = first; d <= range.to; d = addDays(d, step)) keys.push(d)
   return keys
 }
+
+/** 星期標籤（週一起算，索引 0 = 週一 … 6 = 週日） */
+export const WEEKDAY_LABELS: readonly string[] = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
+
+/** 日期對應的週一起算索引：0 = 週一 … 6 = 週日 */
+export function mondayIndex(date: string): number {
+  return (dayOfWeek(date) + 6) % 7
+}

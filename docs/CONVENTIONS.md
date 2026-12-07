@@ -50,3 +50,14 @@
 - 元件：`KpiCard.vue`、`ChartCard.vue`（`title`、`loading`、`empty`、`height` 固定高度，預設 320）；圖表元件放 `components/charts/`（`RevenueTrendChart`、`RegionRevenueChart`、`CategoryShareChart`），各自 `import '../../charts/echarts-setup'`。
 - KPI 比較顏色：好＝綠、壞＝紅、無意義＝灰；退貨率下降為好（`lowerIsBetter`）。
 - 空狀態：篩選結果為空時 KPI 全顯示「-」；圖表在「沒有任何有效營收」時顯示空狀態。
+
+## 階段 4 新增
+- `src/charts/echarts-setup.ts` 新增註冊：Scatter／Heatmap／Funnel／Gauge／Treemap／Radar 圖表，以及 Title／VisualMap／Radar 元件。
+- `src/charts/palette.ts`：`CATEGORY_COLORS`（類別固定配色；堆疊長條、散佈圖、Treemap 共用）。
+- 圖表 option：`buildRegionCategoryOption`（堆疊長條）、`buildWeekdayHourOption`（熱力圖＋visualMap）、`buildAmountQuantityOption`（散佈圖，依類別分 series）、`buildStatusFunnelOption`（R8）、`buildMonthGaugeOption`（R5）、`buildCategoryProductOption`（Treemap）、`buildRegionRadarOption`（R9）。
+- `src/utils/aggregate.ts` 新增：`revenueByRegionCategory`、`orderCountByWeekdayHour`、`scatterByCategory`、`statusFunnel`（R8）、`monthProgress`（R5）、`revenueByCategoryProduct`、`regionMetrics`（R9）、`RADAR_INDICATORS`。`utils/date.ts` 新增 `WEEKDAY_LABELS`、`mondayIndex`（週一 = 0）。
+- 口徑：營收、訂單數類圖表（堆疊、熱力圖、散佈圖、Treemap、雷達的營收／訂單數／客單價）只計有效訂單（R1）；漏斗與雷達完成率用全部訂單依 R8／R9 定義。熱力圖小時取自 `orderedAt` 的 HH。
+- 雷達圖 tooltip 顯示原始值，圖形為標準化值（0–100）。散佈圖 tooltip 以 `seriesIndex`／`dataIndex` 對照訂單編號；點數超過 2000 自動啟用 large 模式並關閉動畫。
+- Gauge 元件 `MonthGaugeChart` 直接使用 `useOrders`（不經 `useFilters`），標題與圖上皆標示「不受篩選影響」。
+- 圖表元件新增於 `components/charts/`：`RegionCategoryChart`、`WeekdayHourChart`、`AmountQuantityChart`、`StatusFunnelChart`、`MonthGaugeChart`、`CategoryProductChart`、`RegionRadarChart`。所有圖表元件皆有 `loading` prop（傳給 `ChartCard`）；總覽頁首次掛載時短暫顯示 loading。
+- 總覽排版（由上而下）：KPI → 趨勢（跨 2 欄）→ 區域營收／區域×類別（長條類）→ 類別占比／類別→產品（類別類）→ 熱力圖／散佈圖 → 漏斗／Gauge → 雷達（跨 2 欄）。
