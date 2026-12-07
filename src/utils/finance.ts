@@ -369,3 +369,155 @@ export function pnlByRegion(rows: readonly CostedOrder[], expenses: readonly Exp
     }
   })
 }
+
+// ───────── 匯總表（階段 9） ─────────
+
+export type ProfitDimension = 'product' | 'category' | 'region'
+
+export interface ProfitSummaryRow {
+  /** 分組識別（產品名稱／類別／區域） */
+  key: string
+  /** 產品列才有：所屬類別 */
+  category: Category | null
+  orders: number
+  revenue: number
+  totalCost: number
+  grossProfit: number
+  /** 毛利率；營收為 0 時為 null */
+  margin: number | null
+}
+
+/** 毛利匯總：依產品／類別／區域分組，只列有有效訂單的分組；預設依毛利由高到低 */
+export function profitSummary(rows: readonly CostedOrder[], by: ProfitDimension): ProfitSummaryRow[] {
+  const map = new Map<string, ProfitSummaryRow>()
+  for (const r of rows) {
+    const key = by === 'product' ? r.order.product : by === 'category' ? r.order.category : r.order.region
+    const s = map.get(key) ?? {
+      key,
+      category: by === 'product' ? r.order.category : null,
+      orders: 0,
+      revenue: 0,
+      totalCost: 0,
+      grossProfit: 0,
+      margin: null,
+    }
+    s.orders += 1
+    s.revenue += r.order.amount
+    s.totalCost += r.totalCost
+    s.grossProfit += r.grossProfit
+    map.set(key, s)
+  }
+  return [...map.values()]
+    .map((s) => ({ ...s, margin: safeRatio(s.grossProfit, s.revenue) }))
+    .sort((a, b) => b.grossProfit - a.grossProfit || a.key.localeCompare(b.key, 'zh-Hant'))
+}
+
+export interface ExpenseMonthRow {
+  month: string
+  byType: Record<ExpenseType, number>
+  total: number
+}
+
+/** 費用匯總：月份 × 費用類型（金額為依篩選計入金額），區間涵蓋的每個月都有一列 */
+export function expenseMatrix(expenses: readonly ExpenseSlice[], range: DateRange): ExpenseMonthRow[] {
+  const empty = (): Record<ExpenseType, number> =>
+    Object.fromEntries(EXPENSE_TYPES.map((t) => [t, 0])) as Record<ExpenseType, number>
+  const map = new Map<string, ExpenseMonthRow>(
+    bucketKeys(range, 'month').map((m) => [m, { month: m, byType: empty(), total: 0 }]),
+  )
+  for (const e of expenses) {
+    const row = map.get(e.month)
+    if (!row) continue
+    row.byType[e.type] += e.amount
+    row.total += e.amount
+  }
+  return [...map.values()]
+}
+
+export type PnlLineKind = 'item' | 'subtotal' | 'ratio'
+
+export interface PnlLine {
+  key: string
+  label: string
+  kind: PnlLineKind
+  /** 每個月一個值，順序同 months；比率列分母為 0 時為 null */
+  values: (number | null)[]
+  /** 合計欄（整段區間） */
+  total: number | null
+}
+
+export interface PnlStatement {
+  months: string[]
+  lines: PnlLine[]
+}
+
+/** 月度損益表：每月一欄，列為營收、成本、毛利、各項費用、淨利；合計欄由各月加總（比率列以合計重算） */
+export function buildPnlStatement(
+  rows: readonly CostedOrder[],
+  expenses: readonly ExpenseSlice[],
+  range: DateRange,
+): PnlStatement {
+  const months = bucketKeys(range, 'month')
+  const index = new Map(months.map((m, i) => [m, i]))
+  const zeros = (): number[] => months.map(() => 0)
+  const revenue = zeros()
+  const productCost = zeros()
+  const shipping = zeros()
+  const fee = zeros()
+  for (const r of rows) {
+    const i = index.get(r.order.orderDate.slice(0, 7))
+    if (i === undefined) continue
+    revenue[i] = (revenue[i] ?? 0) + r.order.amount
+    productCost[i] = (productCost[i] ?? 0) + r.productCost
+    shipping[i] = (shipping[i] ?? 0) + r.shippingCost
+    fee[i] = (fee[i] ?? 0) + r.paymentFee
+  }
+  const byType = new Map<ExpenseType, number[]>(EXPENSE_TYPES.map((t) => [t, zeros()]))
+  for (const e of expenses) {
+    const i = index.get(e.month)
+    const arr = byType.get(e.type)
+    if (i !== undefined && arr) arr[i] = (arr[i] ?? 0) + e.amount
+  }
+
+  const sum = (a: readonly number[]): number => a.reduce((s, v) => s + v, 0)
+  const add = (...arrs: readonly (readonly number[])[]): number[] =>
+    months.map((_, i) => arrs.reduce((s, a) => s + (a[i] ?? 0), 0))
+  const sub = (a: readonly number[], b: readonly number[]): number[] => months.map((_, i) => (a[i] ?? 0) - (b[i] ?? 0))
+  const line = (key: string, label: string, kind: PnlLineKind, values: number[]): PnlLine => ({
+    key,
+    label,
+    kind,
+    values,
+    total: sum(values),
+  })
+  const ratio = (key: string, label: string, num: readonly number[], den: readonly number[]): PnlLine => ({
+    key,
+    label,
+    kind: 'ratio',
+    values: months.map((_, i) => safeRatio(num[i] ?? 0, den[i] ?? 0)),
+    total: safeRatio(sum(num), sum(den)),
+  })
+
+  const totalCost = add(productCost, shipping, fee)
+  const grossProfit = sub(revenue, totalCost)
+  const expenseArrs = EXPENSE_TYPES.map((t) => byType.get(t) ?? zeros())
+  const totalExpense = add(...expenseArrs)
+  const netProfit = sub(grossProfit, totalExpense)
+
+  return {
+    months,
+    lines: [
+      line('revenue', '營收', 'subtotal', revenue),
+      line('productCost', '商品成本', 'item', productCost),
+      line('shippingCost', '運費', 'item', shipping),
+      line('paymentFee', '金流手續費', 'item', fee),
+      line('totalCost', '總成本', 'subtotal', totalCost),
+      line('grossProfit', '毛利', 'subtotal', grossProfit),
+      ratio('grossMargin', '毛利率', grossProfit, revenue),
+      ...EXPENSE_TYPES.map((t, i) => line(`expense-${t}`, t, 'item', expenseArrs[i] ?? zeros())),
+      line('totalExpense', '營運費用', 'subtotal', totalExpense),
+      line('netProfit', '淨利', 'subtotal', netProfit),
+      ratio('netMargin', '淨利率', netProfit, revenue),
+    ],
+  }
+}

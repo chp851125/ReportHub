@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { compareWithPrevious } from '../utils/kpi'
-import { computeProfit, joinCosts, type ProfitValues } from '../utils/finance'
+import { computeProfit, joinCosts, profitSummary, type ProfitValues } from '../utils/finance'
 import { useFinanceData } from './useFinanceData'
 import { useFilters } from './useFilters'
 import type { KpiItem } from './useKpi'
@@ -39,5 +39,9 @@ export function useProfit() {
     ]
   })
 
-  return { rows, items }
+  const byProduct = computed(() => profitSummary(rows.value, 'product'))
+  const byCategory = computed(() => profitSummary(rows.value, 'category'))
+  const byRegion = computed(() => profitSummary(rows.value, 'region'))
+
+  return { rows, items, byProduct, byCategory, byRegion }
 }

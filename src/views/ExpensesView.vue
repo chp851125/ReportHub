@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import DataTable from '../components/DataTable.vue'
 import FilterBar from '../components/FilterBar.vue'
 import KpiCard from '../components/KpiCard.vue'
@@ -8,15 +8,16 @@ import ExpenseStackChart from '../components/charts/ExpenseStackChart.vue'
 import MonthlyPnlChart from '../components/charts/MonthlyPnlChart.vue'
 import RegionPnlChart from '../components/charts/RegionPnlChart.vue'
 import RoasChart from '../components/charts/RoasChart.vue'
+import { EXPENSE_TYPES } from '../data/constants'
 import { useFilters } from '../composables/useFilters'
 import { useOrders } from '../composables/useOrders'
 import { usePnl } from '../composables/usePnl'
 import { buildCsvFilename } from '../utils/csv'
 import { formatCurrency } from '../utils/format'
-import type { ExpenseDetail } from '../utils/finance'
+import type { ExpenseDetail, ExpenseMonthRow } from '../utils/finance'
 import type { TableColumn } from '../utils/table'
 
-const { items, rows, details } = usePnl()
+const { items, rows, details, matrix } = usePnl()
 const { today } = useOrders()
 
 function period(d: ExpenseDetail): string {
@@ -32,6 +33,46 @@ const columns: TableColumn<ExpenseDetail>[] = [
   { prop: 'counted', label: '依篩選計入金額', minWidth: 140, align: 'right', value: (d) => d.counted, display: (d) => formatCurrency(d.counted), csv: (d) => Math.round(d.counted) },
 ]
 const { filters } = useFilters()
+
+// ───── 月份 × 費用類型匯總與下鑽 ─────
+const matrixColumns: TableColumn<ExpenseMonthRow>[] = [
+  { prop: 'month', label: '月份', minWidth: 90, value: (r) => r.month },
+  ...EXPENSE_TYPES.map((t) => ({
+    prop: t,
+    label: t,
+    minWidth: 110,
+    align: 'right' as const,
+    value: (r: ExpenseMonthRow) => r.byType[t],
+    display: (r: ExpenseMonthRow) => formatCurrency(r.byType[t]),
+    csv: (r: ExpenseMonthRow) => Math.round(r.byType[t]),
+  })),
+  {
+    prop: 'total',
+    label: '合計',
+    minWidth: 120,
+    align: 'right',
+    value: (r) => r.total,
+    display: (r) => formatCurrency(r.total),
+    csv: (r) => Math.round(r.total),
+  },
+]
+
+const matrixTotals = computed<Record<string, string>>(() => {
+  const totals: Record<string, string> = {
+    total: formatCurrency(matrix.value.reduce((s, r) => s + r.total, 0)),
+  }
+  for (const t of EXPENSE_TYPES) totals[t] = formatCurrency(matrix.value.reduce((s, r) => s + r.byType[t], 0))
+  return totals
+})
+
+const detailKeyword = ref('')
+
+/** 下鑽：以該月份搜尋下方費用明細並捲動過去 */
+async function drillDown(row: ExpenseMonthRow): Promise<void> {
+  detailKeyword.value = row.month
+  await nextTick()
+  document.getElementById('expense-detail')?.scrollIntoView({ behavior: 'smooth' })
+}
 
 const loading = ref(true)
 onMounted(() => {
@@ -62,8 +103,23 @@ onMounted(() => {
       <RegionPnlChart :loading="loading" />
       <RoasChart :loading="loading" />
     </div>
-    <h3 class="table-title">費用明細</h3>
+    <h3 class="table-title">費用匯總（月份 × 費用類型）</h3>
+    <p class="note">金額為依篩選計入金額（與營運費用 KPI 同口徑）。點選任一列可在下方費用明細搜尋該月份。</p>
     <DataTable
+      :rows="matrix"
+      :columns="matrixColumns"
+      :row-id="(r: ExpenseMonthRow) => r.month"
+      :default-sort="{ prop: 'month', order: 'desc' }"
+      :csv-name="buildCsvFilename('expense-summary', today)"
+      unit="月份"
+      :paged="false"
+      :totals="matrixTotals"
+      clickable
+      @row-click="drillDown"
+    />
+    <h3 id="expense-detail" class="table-title">費用明細</h3>
+    <DataTable
+      v-model:keyword="detailKeyword"
       :rows="details"
       :columns="columns"
       :row-id="(d: ExpenseDetail) => d.expense.id"

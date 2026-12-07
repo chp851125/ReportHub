@@ -1,6 +1,14 @@
 import { computed } from 'vue'
 import { compareWithPrevious } from '../utils/kpi'
-import { computePnl, expenseDetails, joinCosts, prorateExpenses, type PnlValues } from '../utils/finance'
+import {
+  buildPnlStatement,
+  computePnl,
+  expenseDetails,
+  expenseMatrix,
+  joinCosts,
+  prorateExpenses,
+  type PnlValues,
+} from '../utils/finance'
 import { previousRange } from '../utils/date'
 import { useFinanceData } from './useFinanceData'
 import { useFilters } from './useFilters'
@@ -48,5 +56,8 @@ export function usePnl() {
     ]
   })
 
-  return { rows, slices, details, items }
+  const matrix = computed(() => expenseMatrix(slices.value, filters.value))
+  const statement = computed(() => buildPnlStatement(rows.value, slices.value, filters.value))
+
+  return { rows, slices, details, matrix, statement, items }
 }
