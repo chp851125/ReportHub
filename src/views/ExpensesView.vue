@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import DataTable from '../components/DataTable.vue'
 import FilterBar from '../components/FilterBar.vue'
 import KpiCard from '../components/KpiCard.vue'
 import ExpenseShareChart from '../components/charts/ExpenseShareChart.vue'
@@ -8,9 +9,28 @@ import MonthlyPnlChart from '../components/charts/MonthlyPnlChart.vue'
 import RegionPnlChart from '../components/charts/RegionPnlChart.vue'
 import RoasChart from '../components/charts/RoasChart.vue'
 import { useFilters } from '../composables/useFilters'
+import { useOrders } from '../composables/useOrders'
 import { usePnl } from '../composables/usePnl'
+import { buildCsvFilename } from '../utils/csv'
+import { formatCurrency } from '../utils/format'
+import type { ExpenseDetail } from '../utils/finance'
+import type { TableColumn } from '../utils/table'
 
-const { items, rows } = usePnl()
+const { items, rows, details } = usePnl()
+const { today } = useOrders()
+
+function period(d: ExpenseDetail): string {
+  return `${d.expense.coveredFrom} ~ ${d.expense.coveredTo}`
+}
+
+const columns: TableColumn<ExpenseDetail>[] = [
+  { prop: 'month', label: '月份', minWidth: 90, value: (d) => d.expense.month },
+  { prop: 'region', label: '區域', minWidth: 80, value: (d) => d.expense.region },
+  { prop: 'type', label: '費用類型', minWidth: 110, value: (d) => d.expense.type },
+  { prop: 'amount', label: '金額', minWidth: 120, align: 'right', value: (d) => d.expense.amount, display: (d) => formatCurrency(d.expense.amount) },
+  { prop: 'period', label: '涵蓋期間', minWidth: 200, value: (d) => d.expense.coveredFrom, display: period, csv: period },
+  { prop: 'counted', label: '依篩選計入金額', minWidth: 140, align: 'right', value: (d) => d.counted, display: (d) => formatCurrency(d.counted), csv: (d) => Math.round(d.counted) },
+]
 const { filters } = useFilters()
 
 const loading = ref(true)
@@ -42,6 +62,17 @@ onMounted(() => {
       <RegionPnlChart :loading="loading" />
       <RoasChart :loading="loading" />
     </div>
+    <h3 class="table-title">費用明細</h3>
+    <DataTable
+      :rows="details"
+      :columns="columns"
+      :row-id="(d: ExpenseDetail) => d.expense.id"
+      :default-sort="{ prop: 'month', order: 'desc' }"
+      :csv-name="buildCsvFilename('expenses', today)"
+      unit="費用"
+      :search-text="(d: ExpenseDetail) => `${d.expense.month} ${d.expense.region} ${d.expense.type}`"
+      search-placeholder="搜尋月份、區域、費用類型"
+    />
   </section>
 </template>
 

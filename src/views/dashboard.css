@@ -20,6 +20,10 @@
   font-size: 16px;
 }
 
+.table-title {
+  margin: 24px 0 0;
+}
+
 .note {
   margin: 8px 0 0;
   color: #909399;
