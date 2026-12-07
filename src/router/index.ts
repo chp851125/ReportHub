@@ -10,4 +10,13 @@ const router = createRouter({
   ],
 })
 
+// 僅開發環境註冊的資料檢查頁
+if (import.meta.env.DEV) {
+  router.addRoute({
+    path: '/dev/check',
+    name: 'dev-check',
+    component: () => import('../views/DevCheckView.vue'),
+  })
+}
+
 export default router
