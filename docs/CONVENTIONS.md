@@ -68,3 +68,10 @@
 - `OrdersView.vue`：本頁額外篩選（狀態、關鍵字）只存在頁面內的 ref，不寫入網址、不影響總覽頁。表格使用 `sortable="custom"` 由程式排序全部資料後再分頁；預設時間新到舊；每頁 20/50/100；篩選或每頁筆數變動回到第 1 頁。
 - 匯出內容＝全域篩選＋本頁額外篩選後的全部資料，順序同目前排序；無資料時匯出按鈕停用並顯示空狀態。
 - 狀態標籤顏色：已取消＝info、已付款＝warning、已出貨＝primary、已完成＝success、已退貨＝danger。點選資料列開啟 `el-drawer` 顯示訂單詳細。
+
+## 階段 6 新增
+- RWD 斷點：寬度 < 768px（CSS `max-width: 767px`）。`FilterBar.vue` 在手機預設收合，以「展開／收合篩選條件」按鈕切換（桌面以 CSS 隱藏按鈕）；KPI、圖表改單欄；訂單表格由 `el-table` 的最小欄寬自然橫向捲動；導覽在手機換到標題下方獨立一列。
+- `src/views/NotFoundView.vue`：404 頁，由 router 最後一條 `/:pathMatch(.*)*`（name `not-found`）攔截；`useFilterQuerySync` 只處理 `overview`／`orders`，不會對 404 改寫網址。
+- 空狀態文字統一：篩選無結果「沒有符合條件的訂單，請調整篩選條件」；圖表無資料「沒有符合條件的資料」。
+- `.github/workflows/deploy.yml`：推送到 `main` 時 `npm ci` → `npm run build` → 部署到 GitHub Pages（內容依 Vite 官方範例，action 以 commit SHA 固定）。專案唯一允許的 workflow，不含測試或 lint。
+- `README.md`：簡介、功能、啟動、部署、R1–R12 摘要；截圖放 `docs/screenshots/`。

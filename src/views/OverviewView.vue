@@ -67,7 +67,11 @@ onMounted(() => {
   grid-column: span 2;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .chart-grid {
     grid-template-columns: minmax(0, 1fr);
   }

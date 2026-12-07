@@ -78,4 +78,25 @@ async function onRegenerate(): Promise<void> {
 .app-main {
   padding: 16px 24px;
 }
+
+@media (max-width: 767px) {
+  .app-header {
+    gap: 8px 16px;
+    padding: 10px 12px;
+  }
+
+  .app-title {
+    font-size: 18px;
+  }
+
+  .app-nav {
+    order: 3;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .app-main {
+    padding: 12px;
+  }
+}
 </style>
