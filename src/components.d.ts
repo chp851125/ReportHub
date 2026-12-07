@@ -17,6 +17,7 @@ declare module 'vue' {
     CategoryShareChart: typeof import('./components/charts/CategoryShareChart.vue')['default']
     ChartCard: typeof import('./components/ChartCard.vue')['default']
     CostStructureChart: typeof import('./components/charts/CostStructureChart.vue')['default']
+    DataTable: typeof import('./components/DataTable.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCard: typeof import('element-plus/es')['ElCard']
     ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
