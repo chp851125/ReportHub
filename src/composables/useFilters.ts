@@ -10,6 +10,8 @@ export interface Filters extends DateRange {
   categories: Category[]
 }
 
+/** 帶有篩選列的頁面（路由名稱） */
+const FILTER_ROUTES: readonly string[] = ['overview', 'orders', 'costs', 'expenses']
 const FILTER_KEYS = ['from', 'to', 'regions', 'categories'] as const
 
 function defaultFilters(today: string): Filters {
@@ -94,8 +96,9 @@ export function useFilters() {
   const isDefault = computed(() => !queryDiffers(route.query, serializeFilters(defaultFilters(today.value))))
 
   /** 套用區域／類別篩選與指定日期區間（含頭含尾，以 orderDate 字串比較） */
-  function selectOrders(range: DateRange): Order[] {
-    const { regions: rs, categories: cs } = filters.value
+  function selectOrders(range: DateRange, ignoreCategory = false): Order[] {
+    const { regions: rs, categories } = filters.value
+    const cs = ignoreCategory ? [] : categories
     return orders.value.filter(
       (o) =>
         o.orderDate >= range.from &&
@@ -108,6 +111,9 @@ export function useFilters() {
   const filteredOrders = computed<Order[]>(() => selectOrders(filters.value))
   /** 前期（R4：緊接在前、長度相同）套用相同區域／類別篩選後的訂單 */
   const previousOrders = computed<Order[]>(() => selectOrders(previousRange(filters.value)))
+  /** 只套用日期與區域（不分類別）的訂單；營運費用不分類別，損益頁以此對照 */
+  const regionOrders = computed<Order[]>(() => selectOrders(filters.value, true))
+  const previousRegionOrders = computed<Order[]>(() => selectOrders(previousRange(filters.value), true))
   const matchedCount = computed(() => filteredOrders.value.length)
 
   /** 切換頁面時帶著篩選條件的 query（供 RouterLink 使用） */
@@ -125,6 +131,8 @@ export function useFilters() {
     isDefault,
     filteredOrders,
     previousOrders,
+    regionOrders,
+    previousRegionOrders,
     matchedCount,
     filterQuery,
     update,
@@ -140,7 +148,7 @@ export function useFilterQuerySync(): void {
   watch(
     () => [route.name, route.query, today.value] as const,
     ([name, query]) => {
-      if (name !== 'overview' && name !== 'orders') return
+      if (!FILTER_ROUTES.includes(name as string)) return
       const target = serializeFilters(parseFilters(query, today.value))
       if (queryDiffers(query, target)) {
         void router.replace({ query: { ...query, ...target } as LocationQueryRaw })

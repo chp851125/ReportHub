@@ -1,6 +1,7 @@
 import { addDays, diffDays, isValidDateString } from '../utils/date'
 import {
   CATEGORIES,
+  EXPENSE_TYPES,
   HISTORY_DAYS,
   ORDER_STATUSES,
   PRODUCTS,
@@ -10,7 +11,7 @@ import {
   STATUS_TARGET_RATIO,
 } from './constants'
 import { generateOrders } from './generator'
-import type { Order, ValidationResult } from './types'
+import type { Expense, Order, OrderCost, ValidationResult } from './types'
 
 /** 狀態占比與目標的容許誤差（百分點 / 100） */
 const RATIO_TOLERANCE = 0.05
@@ -154,5 +155,54 @@ export function validateOrders(
     results.push(result('不同種子結果不同', c !== a, `seed ${seed} vs ${seed + 1}`))
   }
 
+  return results
+}
+
+/** 驗證訂單成本與營運費用（與訂單串接是否完整、數值是否合理） */
+export function validateFinance(
+  orders: readonly Order[],
+  costs: readonly OrderCost[],
+  expenses: readonly Expense[],
+  today: string,
+): ValidationResult[] {
+  const results: ValidationResult[] = []
+  const orderIds = new Set(orders.map((o) => o.id))
+  const costIds = new Set(costs.map((c) => c.orderId))
+
+  results.push(
+    result(
+      '成本與訂單一對一',
+      costs.length === orders.length && costIds.size === costs.length && costs.every((c) => orderIds.has(c.orderId)),
+      `訂單 ${orders.length} 筆、成本 ${costs.length} 筆`,
+    ),
+  )
+
+  const byId = new Map(orders.map((o) => [o.id, o]))
+  const lossMaking = costs.filter((c) => {
+    const o = byId.get(c.orderId)
+    return o ? c.productCost + c.shippingCost + c.paymentFee > o.amount : false
+  }).length
+  results.push(
+    result('成本皆為非負整數', costs.every((c) => [c.productCost, c.shippingCost, c.paymentFee].every((v) => Number.isInteger(v) && v >= 0)), `共 ${costs.length} 筆`),
+  )
+  results.push(result('虧損訂單占比 < 10%', lossMaking / Math.max(orders.length, 1) < 0.1, `虧損 ${lossMaking} 筆`))
+
+  const startDate = addDays(today, -(HISTORY_DAYS - 1))
+  const months = new Set(expenses.map((e) => e.month))
+  results.push(
+    result(
+      '費用涵蓋每個月、每區、每類型',
+      expenses.length === months.size * REGIONS.length * EXPENSE_TYPES.length,
+      `${months.size} 個月 × ${REGIONS.length} 區 × ${EXPENSE_TYPES.length} 類型 = ${expenses.length} 筆`,
+    ),
+  )
+  results.push(
+    result(
+      '費用期間落在資料涵蓋範圍內',
+      expenses.every((e) => e.coveredFrom >= startDate && e.coveredTo <= today && e.coveredFrom <= e.coveredTo),
+      `${startDate} ～ ${today}`,
+    ),
+  )
+  results.push(result('費用金額皆為非負整數', expenses.every((e) => Number.isInteger(e.amount) && e.amount >= 0), `共 ${expenses.length} 筆`))
   return results
 }

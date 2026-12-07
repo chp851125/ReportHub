@@ -31,6 +31,8 @@ async function onRegenerate(): Promise<void> {
       <nav class="app-nav">
         <RouterLink :to="{ path: '/', query: filterQuery }">總覽</RouterLink>
         <RouterLink :to="{ path: '/orders', query: filterQuery }">訂單明細</RouterLink>
+        <RouterLink :to="{ path: '/costs', query: filterQuery }">成本與毛利</RouterLink>
+        <RouterLink :to="{ path: '/expenses', query: filterQuery }">營運費用與淨利</RouterLink>
       </nav>
       <el-button class="regenerate" @click="onRegenerate">重新產生資料</el-button>
     </header>
@@ -62,7 +64,8 @@ async function onRegenerate(): Promise<void> {
 
 .app-nav {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 .app-nav a {

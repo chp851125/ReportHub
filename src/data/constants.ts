@@ -1,4 +1,4 @@
-import type { Category, OrderStatus, ProductDef, Region } from './types'
+import type { Category, ExpenseType, OrderStatus, ProductDef, Region } from './types'
 
 export const REGIONS: readonly Region[] = ['北部', '中部', '南部', '東部']
 
@@ -107,3 +107,53 @@ export const QUANTITY_WEIGHTS: readonly number[] = [0.5, 0.25, 0.13, 0.07, 0.05]
 /** 產生資料的筆數與涵蓋天數（含今天） */
 export const TOTAL_ORDERS = 900
 export const HISTORY_DAYS = 365
+
+/** 單位成本占單價的比例（依產品；每筆訂單另有 ±5% 浮動） */
+export const PRODUCT_COST_RATIO: Record<string, number> = {
+  藍牙耳機: 0.62,
+  智慧手錶: 0.68,
+  輕薄筆電: 0.82,
+  香氛蠟燭: 0.38,
+  收納組: 0.45,
+  空氣清淨機: 0.66,
+  '圓領 T 恤': 0.35,
+  牛仔褲: 0.48,
+  運動鞋: 0.58,
+  保濕精華液: 0.3,
+  防曬乳: 0.33,
+  面膜組: 0.36,
+  精品咖啡豆: 0.52,
+  零食禮盒: 0.55,
+  氣泡水箱: 0.7,
+}
+
+/** 運費：每筆基本費＋每件加收（依類別） */
+export const SHIPPING_FEE: Record<Category, { base: number; perUnit: number }> = {
+  '3C 電子': { base: 80, perUnit: 20 },
+  居家生活: { base: 120, perUnit: 40 },
+  服飾配件: { base: 70, perUnit: 10 },
+  美妝保養: { base: 60, perUnit: 8 },
+  食品飲料: { base: 100, perUnit: 30 },
+}
+
+/** 金流手續費率 */
+export const PAYMENT_FEE_RATE = 0.022
+
+export const EXPENSE_TYPES: readonly ExpenseType[] = [
+  '行銷廣告',
+  '人事薪資',
+  '場地租金',
+  '倉儲物流',
+  '其他營運',
+]
+
+/** 每月固定費用（整月金額，依區域）；資料期間不足一個月時按天數比例計 */
+export const MONTHLY_PERSONNEL: Record<Region, number> = { 北部: 6500, 中部: 3500, 南部: 4200, 東部: 1800 }
+export const MONTHLY_RENT: Record<Region, number> = { 北部: 2400, 中部: 1200, 南部: 1500, 東部: 600 }
+export const MONTHLY_OTHER: Record<Region, number> = { 北部: 1200, 中部: 700, 南部: 800, 東部: 300 }
+
+/** 倉儲物流：每筆訂單（含取消）處理費 */
+export const WAREHOUSE_FEE_PER_ORDER = 40
+/** 行銷廣告占該區當月有效營收的比例範圍 */
+export const MARKETING_RATIO_MIN = 0.12
+export const MARKETING_RATIO_MAX = 0.2

@@ -1,6 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import OverviewView from '../views/OverviewView.vue'
 import OrdersView from '../views/OrdersView.vue'
+import CostsView from '../views/CostsView.vue'
+import ExpensesView from '../views/ExpensesView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 
 const router = createRouter({
@@ -8,6 +10,8 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'overview', component: OverviewView },
     { path: '/orders', name: 'orders', component: OrdersView },
+    { path: '/costs', name: 'costs', component: CostsView },
+    { path: '/expenses', name: 'expenses', component: ExpensesView },
     // 404：放在最後，攔截所有未知路徑
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
   ],

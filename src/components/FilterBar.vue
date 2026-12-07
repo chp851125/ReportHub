@@ -5,6 +5,8 @@ import { useFilters } from '../composables/useFilters'
 import { useOrders } from '../composables/useOrders'
 import { parseLocalDate, quickRange, QUICK_RANGE_LABELS, type QuickRangeKey } from '../utils/date'
 
+defineProps<{ hideCategory?: boolean }>()
+
 const { dateRange, regions, categories, clearFilters, isDefault } = useFilters()
 const { today } = useOrders()
 
@@ -52,7 +54,7 @@ function onDateChange(value: [string, string] | null): void {
     <el-select v-model="regions" multiple collapse-tags placeholder="全部區域" class="filter-select">
       <el-option v-for="r in REGIONS" :key="r" :label="r" :value="r" />
     </el-select>
-    <el-select v-model="categories" multiple collapse-tags placeholder="全部類別" class="filter-select">
+    <el-select v-if="!hideCategory" v-model="categories" multiple collapse-tags placeholder="全部類別" class="filter-select">
       <el-option v-for="c in CATEGORIES" :key="c" :label="c" :value="c" />
     </el-select>
     <el-button class="filter-clear" :disabled="isDefault" @click="clearFilters">清除篩選</el-button>
