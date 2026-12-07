@@ -61,3 +61,10 @@
 - Gauge 元件 `MonthGaugeChart` 直接使用 `useOrders`（不經 `useFilters`），標題與圖上皆標示「不受篩選影響」。
 - 圖表元件新增於 `components/charts/`：`RegionCategoryChart`、`WeekdayHourChart`、`AmountQuantityChart`、`StatusFunnelChart`、`MonthGaugeChart`、`CategoryProductChart`、`RegionRadarChart`。所有圖表元件皆有 `loading` prop（傳給 `ChartCard`）；總覽頁首次掛載時短暫顯示 loading。
 - 總覽排版（由上而下）：KPI → 趨勢（跨 2 欄）→ 區域營收／區域×類別（長條類）→ 類別占比／類別→產品（類別類）→ 熱力圖／散佈圖 → 漏斗／Gauge → 雷達（跨 2 欄）。
+
+## 階段 5 新增
+- `src/utils/csv.ts`：`escapeCsvCell`（含逗號、雙引號、換行時以雙引號包覆，內部引號重複）、`toCsv`（UTF-8 BOM、CRLF 換行）、`downloadCsv`。
+- `src/utils/orderTable.ts`：`filterOrdersExtra`（狀態多選＋關鍵字比對訂單編號／產品／業務員）、`sortOrders`（排序全部資料，同值以訂單編號作次要排序）、`CSV_HEADERS`、`orderToCsvRow`、`csvFilename`（`reporthub-orders-YYYYMMDD.csv`，日期取 `useOrders().today`）。
+- `OrdersView.vue`：本頁額外篩選（狀態、關鍵字）只存在頁面內的 ref，不寫入網址、不影響總覽頁。表格使用 `sortable="custom"` 由程式排序全部資料後再分頁；預設時間新到舊；每頁 20/50/100；篩選或每頁筆數變動回到第 1 頁。
+- 匯出內容＝全域篩選＋本頁額外篩選後的全部資料，順序同目前排序；無資料時匯出按鈕停用並顯示空狀態。
+- 狀態標籤顏色：已取消＝info、已付款＝warning、已出貨＝primary、已完成＝success、已退貨＝danger。點選資料列開啟 `el-drawer` 顯示訂單詳細。
