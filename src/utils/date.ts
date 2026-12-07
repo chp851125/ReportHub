@@ -48,3 +48,55 @@ export function dayOfWeek(date: string): number {
 export function isValidDateString(date: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && fromDayNumber(toDayNumber(date)) === date
 }
+
+/** "yyyy-MM-dd" → 本地時間午夜的 Date（供 Element Plus 日期選擇器使用） */
+export function parseLocalDate(date: string): Date {
+  const [y = 0, m = 1, d = 1] = date.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** 該日所屬月份的第一天 */
+export function startOfMonth(date: string): string {
+  return `${date.slice(0, 8)}01`
+}
+
+/** 該日所屬月份的前一個月的最後一天 */
+export function endOfPrevMonth(date: string): string {
+  return addDays(startOfMonth(date), -1)
+}
+
+export interface DateRange {
+  from: string
+  to: string
+}
+
+export type QuickRangeKey = 'last7' | 'last30' | 'last90' | 'last365' | 'thisMonth' | 'lastMonth'
+
+export const QUICK_RANGE_LABELS: Record<QuickRangeKey, string> = {
+  last7: '近 7 天',
+  last30: '近 30 天',
+  last90: '近 90 天',
+  last365: '近 365 天',
+  thisMonth: '本月',
+  lastMonth: '上月',
+}
+
+/** 快捷區間（含頭含尾）。「近 N 天」= 今天往前共 N 天；「本月」= 月初～今天；「上月」= 上月整月 */
+export function quickRange(key: QuickRangeKey, today: string): DateRange {
+  switch (key) {
+    case 'last7':
+      return { from: addDays(today, -6), to: today }
+    case 'last30':
+      return { from: addDays(today, -29), to: today }
+    case 'last90':
+      return { from: addDays(today, -89), to: today }
+    case 'last365':
+      return { from: addDays(today, -364), to: today }
+    case 'thisMonth':
+      return { from: startOfMonth(today), to: today }
+    case 'lastMonth': {
+      const to = endOfPrevMonth(today)
+      return { from: startOfMonth(to), to }
+    }
+  }
+}

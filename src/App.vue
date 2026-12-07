@@ -1,6 +1,27 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index'
+import 'element-plus/es/components/message-box/style/css'
+import { useFilterQuerySync, useFilters } from './composables/useFilters'
+import { useOrders } from './composables/useOrders'
+
+const { regenerate } = useOrders()
+const { filterQuery } = useFilters()
+useFilterQuerySync()
+
+async function onRegenerate(): Promise<void> {
+  try {
+    await ElMessageBox.confirm('將以新的亂數種子重新產生全部模擬訂單，目前資料會被取代。確定要繼續嗎？', '重新產生資料', {
+      confirmButtonText: '重新產生',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return // 使用者取消
+  }
+  regenerate()
+}
 </script>
 
 <template>
@@ -8,9 +29,10 @@ import zhTw from 'element-plus/es/locale/lang/zh-tw'
     <header class="app-header">
       <h1 class="app-title">ReportHub</h1>
       <nav class="app-nav">
-        <RouterLink to="/">總覽</RouterLink>
-        <RouterLink to="/orders">訂單明細</RouterLink>
+        <RouterLink :to="{ path: '/', query: filterQuery }">總覽</RouterLink>
+        <RouterLink :to="{ path: '/orders', query: filterQuery }">訂單明細</RouterLink>
       </nav>
+      <el-button class="regenerate" @click="onRegenerate">重新產生資料</el-button>
     </header>
     <main class="app-main">
       <RouterView />
@@ -32,6 +54,10 @@ import zhTw from 'element-plus/es/locale/lang/zh-tw'
 .app-title {
   margin: 0;
   font-size: 20px;
+}
+
+.regenerate {
+  margin-left: auto;
 }
 
 .app-nav {
