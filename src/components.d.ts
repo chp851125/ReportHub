@@ -11,15 +11,24 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    CategoryShareChart: typeof import('./components/charts/CategoryShareChart.vue')['default']
+    ChartCard: typeof import('./components/ChartCard.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
+    ElCard: typeof import('element-plus/es')['ElCard']
     ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
     ElDatePicker: typeof import('element-plus/es')['ElDatePicker']
     ElEmpty: typeof import('element-plus/es')['ElEmpty']
     ElOption: typeof import('element-plus/es')['ElOption']
     ElSelect: typeof import('element-plus/es')['ElSelect']
     FilterBar: typeof import('./components/FilterBar.vue')['default']
+    KpiCard: typeof import('./components/KpiCard.vue')['default']
     OrderCountSummary: typeof import('./components/OrderCountSummary.vue')['default']
+    RegionRevenueChart: typeof import('./components/charts/RegionRevenueChart.vue')['default']
+    RevenueTrendChart: typeof import('./components/charts/RevenueTrendChart.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+  }
+  export interface GlobalDirectives {
+    vLoading: typeof import('element-plus/es')['ElLoadingDirective']
   }
 }
