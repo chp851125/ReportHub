@@ -11,6 +11,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AmountQuantityChart: typeof import('./components/charts/AmountQuantityChart.vue')['default']
+    CategoryProductChart: typeof import('./components/charts/CategoryProductChart.vue')['default']
     CategoryShareChart: typeof import('./components/charts/CategoryShareChart.vue')['default']
     ChartCard: typeof import('./components/ChartCard.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
@@ -22,11 +24,16 @@ declare module 'vue' {
     ElSelect: typeof import('element-plus/es')['ElSelect']
     FilterBar: typeof import('./components/FilterBar.vue')['default']
     KpiCard: typeof import('./components/KpiCard.vue')['default']
+    MonthGaugeChart: typeof import('./components/charts/MonthGaugeChart.vue')['default']
     OrderCountSummary: typeof import('./components/OrderCountSummary.vue')['default']
+    RegionCategoryChart: typeof import('./components/charts/RegionCategoryChart.vue')['default']
+    RegionRadarChart: typeof import('./components/charts/RegionRadarChart.vue')['default']
     RegionRevenueChart: typeof import('./components/charts/RegionRevenueChart.vue')['default']
     RevenueTrendChart: typeof import('./components/charts/RevenueTrendChart.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    StatusFunnelChart: typeof import('./components/charts/StatusFunnelChart.vue')['default']
+    WeekdayHourChart: typeof import('./components/charts/WeekdayHourChart.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']

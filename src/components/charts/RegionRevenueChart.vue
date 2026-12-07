@@ -7,6 +7,8 @@ import { useFilters } from '../../composables/useFilters'
 import { revenueByRegion } from '../../utils/aggregate'
 import ChartCard from '../ChartCard.vue'
 
+defineProps<{ loading?: boolean }>()
+
 const { filteredOrders } = useFilters()
 
 const points = computed(() => revenueByRegion(filteredOrders.value))
@@ -15,7 +17,7 @@ const option = computed(() => buildRegionRevenueOption(points.value))
 </script>
 
 <template>
-  <ChartCard title="區域營收" :empty="isEmpty">
+  <ChartCard title="區域營收" :loading="loading" :empty="isEmpty">
     <VChart :option="option" autoresize />
   </ChartCard>
 </template>
